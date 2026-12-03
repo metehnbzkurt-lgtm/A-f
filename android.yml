@@ -1,0 +1,49 @@
+name: Android APK Derle
+
+on:
+  push:
+    paths:
+      - 'AOF_Soru_Cozucu_Android_KPSS2026_Gorselli.zip'
+      - '.github/workflows/android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: APK oluştur
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Java 17 kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Gradle 8.9 kur
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Android SDK hazırla
+        uses: android-actions/setup-android@v3
+
+      - name: Proje ZIP dosyasını aç
+        run: |
+          unzip -q AOF_Soru_Cozucu_Android_KPSS2026_Gorselli.zip -d extracted
+          test -f extracted/AOF_Soru_Cozucu_Android/app/build.gradle
+
+      - name: Debug APK derle
+        run: gradle -p extracted/AOF_Soru_Cozucu_Android assembleDebug --stacktrace
+
+      - name: APK dosyasını yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: KPSS-2026-Android-APK
+          path: extracted/AOF_Soru_Cozucu_Android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
