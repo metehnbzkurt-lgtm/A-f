@@ -33,8 +33,11 @@ jobs:
       - name: Android SDK hazırla
         uses: android-actions/setup-android@v3
         with:
-          packages: 'platform-tools,platforms;android-35,build-tools;35.0.0'
-
+        packages: |
+          platform-tools
+          platforms;android-35
+          build-tools;35.0.0
+                  
       - name: Proje ZIP dosyasını aç
         run: |
           unzip -q AOF_Soru_Cozucu_Android_KPSS2026_Gorselli.zip -d extracted
